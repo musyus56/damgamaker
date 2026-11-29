@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#121417" />
+  <title>Sadakat Kartım · makerpazar</title>
+  <link rel="icon" type="image/png" href="img/icon.png" />
+  <link rel="apple-touch-icon" href="img/icon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <div class="boot" id="boot"><div class="spinner"></div></div>
+  <script>
+    // Yükleme 10 sn içinde bitmezse veya hata olursa nedenini ekranda göster
+    (function () {
+      var errs = [];
+      window.addEventListener("error", function (e) { errs.push((e.message || "") + (e.filename ? " (" + e.filename.split("/").pop() + ")" : "")); }, true);
+      window.addEventListener("unhandledrejection", function (e) { errs.push(String(e.reason && (e.reason.code || e.reason.message) || e.reason)); });
+      function fail() {
+        var b = document.getElementById("boot");
+        if (!b || b.classList.contains("done")) return;
+        var why;
+        if (location.protocol === "file:") why = "Sayfa dosyadan (çift tıklayarak) açılmış. Bu uygulama yalnızca bir web sunucusu üzerinden çalışır: <b>firebase deploy</b> sonrası <b>https://damga-19217.web.app</b> adresini açın ya da klasörde <b>firebase serve</b> çalıştırın.";
+        else why = "Firebase yüklenemedi. İnternet bağlantısını, reklam engelleyiciyi ve Firebase Console'da Authentication (E-posta/Şifre) ile Firestore'un açık olduğunu kontrol edin.";
+        b.innerHTML = '<div style="max-width:440px;padding:24px;text-align:center;font-family:system-ui,sans-serif">' +
+          '<h2 style="margin:0 0 10px">Uygulama açılamadı</h2><p style="opacity:.8;line-height:1.5">' + why + '</p>' +
+          (errs.length ? '<pre style="text-align:left;white-space:pre-wrap;font-size:12px;background:rgba(127,127,127,.15);padding:10px;border-radius:10px">' + errs.slice(0, 4).join("\n").replace(/</g, "&lt;") + '</pre>' : '') +
+          '<button onclick="location.reload()" style="margin-top:10px;padding:10px 18px;border:0;border-radius:10px;background:#5b3fd0;color:#fff;font-weight:700">Tekrar dene</button></div>';
+      }
+      setTimeout(fail, 10000);
+      if (location.protocol === "file:") setTimeout(fail, 300);
+    })();
+  </script>
+
+  <header class="topbar">
+    <div class="brand"><img class="brand-logo for-dark" src="img/logo-dark.png" alt="makerpazar" /><img class="brand-logo for-light" src="img/logo-light.png" alt="makerpazar" /><span class="brand-tag" id="brandName">Sadakat Kartı</span></div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-icon" data-theme-toggle title="Tema değiştir" aria-label="Tema değiştir">
+        <svg class="theme-ico-moon" viewBox="0 0 24 24"><path d="M12.3 2a9.9 9.9 0 1 0 9.7 12.2A8 8 0 0 1 12.3 2z"/></svg>
+        <svg class="theme-ico-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v3h-2Zm0 19h2v3h-2ZM1 11h3v2H1Zm19 0h3v2h-3ZM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1Zm14.9 14.9 2.1 2.1-1.4 1.4-2.1-2.1ZM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1ZM17.7 4.9l2.1-2.1 1.4 1.4-2.1 2.1Z"/></svg>
+      </button>
+      <button class="btn btn-ghost" id="logoutBtn" hidden>
+        <svg viewBox="0 0 24 24"><path d="M10 17l1.4-1.4L8.8 13H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5ZM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5Z"/></svg>
+        <span class="btn-label">Çıkış</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= GİRİŞ / KAYIT ================= -->
+  <section id="authView" class="auth-wrap" hidden>
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="auth-logo"><img class="brand-logo for-dark" src="img/logo-dark.png" alt="makerpazar" /><img class="brand-logo for-light" src="img/logo-light.png" alt="makerpazar" /></div>
+        <h1>Her alışveriş bir <span class="hl">damga</span>.</h1>
+        <p class="muted" id="heroText">5 alışveriş yap, 1 alışveriş bizden!</p>
+        <div class="mini-steps" id="heroSteps"></div>
+      </div>
+      <div class="panel">
+        <div class="tabs" role="tablist">
+          <button class="active" data-tab="login" role="tab">Giriş Yap</button>
+          <button data-tab="register" role="tab">Üye Ol</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field"><label for="lEmail">E-posta</label><input class="input" id="lEmail" type="email" autocomplete="email" required /></div>
+          <div class="field"><label for="lPass">Şifre</label><input class="input" id="lPass" type="password" autocomplete="current-password" required /></div>
+          <div class="form-error" id="loginErr"></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Giriş Yap</button>
+          <p class="small muted" style="text-align:center;margin:14px 0 0"><a href="#" id="forgotLink">Şifremi unuttum</a></p>
+        </form>
+
+        <form id="registerForm" novalidate hidden>
+          <div class="row">
+            <div class="field"><label for="rFirst">Ad</label><input class="input" id="rFirst" autocomplete="given-name" maxlength="50" required /></div>
+            <div class="field"><label for="rLast">Soyad</label><input class="input" id="rLast" autocomplete="family-name" maxlength="50" required /></div>
+          </div>
+          <div class="field"><label for="rPhone">Telefon</label><input class="input" id="rPhone" type="tel" inputmode="numeric" placeholder="05xx xxx xx xx" autocomplete="tel" required /></div>
+          <div class="field"><label for="rEmail">E-posta</label><input class="input" id="rEmail" type="email" autocomplete="email" required /></div>
+          <div class="row">
+            <div class="field"><label for="rPass">Şifre</label><input class="input" id="rPass" type="password" autocomplete="new-password" minlength="6" required /></div>
+            <div class="field"><label for="rPass2">Şifre (tekrar)</label><input class="input" id="rPass2" type="password" autocomplete="new-password" required /></div>
+          </div>
+          <label class="small muted" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:12px">
+            <input type="checkbox" id="rKvkk" style="margin-top:3px;accent-color:var(--accent)" />
+            <span>Ad, soyad ve telefon bilgilerimin sadakat programı kapsamında işlenmesini kabul ediyorum.</span>
+          </label>
+          <div class="form-error" id="regErr"></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Üye Ol ve Kartımı Oluştur</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HATA ================= -->
+  <section id="errorView" class="auth-wrap" hidden>
+    <div class="auth-card panel" style="text-align:center">
+      <h2>Kartınız açılamadı</h2>
+      <p class="muted" id="errText"></p>
+      <button class="btn btn-primary btn-block" id="errRetry">Tekrar Dene</button>
+      <button class="btn btn-ghost btn-block" id="errLogout" style="margin-top:10px">Çıkış Yap</button>
+    </div>
+  </section>
+
+  <!-- ================= E-POSTA DOĞRULAMA ================= -->
+  <section id="verifyView" class="auth-wrap" hidden>
+    <div class="auth-card panel" style="text-align:center">
+      <div class="verify-ico">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>
+      </div>
+      <h2>E-postanızı doğrulayın</h2>
+      <p class="muted"><b id="verifyEmail" style="color:var(--text)"></b> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan sonra bu sayfaya dönün.</p>
+      <p class="small muted">E-posta gelmediyse <b>Spam / Gereksiz</b> klasörüne bakın.</p>
+      <div class="form-error" id="verifyErr"></div>
+      <button class="btn btn-primary btn-block btn-lg" id="verifyCheck">Doğruladım, Devam Et</button>
+      <button class="btn btn-ghost btn-block" id="verifyResend" style="margin-top:10px">Bağlantıyı Tekrar Gönder</button>
+      <p class="small muted" style="margin:14px 0 0">Yanlış e-posta mı yazdınız? <a href="#" id="verifyLogout">Çıkış yapıp yeniden üye olun</a></p>
+    </div>
+  </section>
+
+  <!-- ================= PROFİL TAMAMLAMA ================= -->
+  <section id="completeView" class="auth-wrap" hidden>
+    <div class="auth-card panel">
+      <h2>Profilinizi tamamlayın</h2>
+      <p class="muted small" id="completeMsg">Kartınızı oluşturmak için bilgilerinizi girin.</p>
+      <form id="completeForm" novalidate>
+        <div class="row">
+          <div class="field"><label>Ad</label><input class="input" id="cFirst" maxlength="50" required /></div>
+          <div class="field"><label>Soyad</label><input class="input" id="cLast" maxlength="50" required /></div>
+        </div>
+        <div class="field"><label>Telefon</label><input class="input" id="cPhone" type="tel" inputmode="numeric" placeholder="05xx xxx xx xx" required /></div>
+        <div class="form-error" id="completeErr"></div>
+        <button class="btn btn-primary btn-block" type="submit">Kartımı Oluştur</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= YÖNETİCİ HESABI UYARISI ================= -->
+  <section id="adminNotice" class="auth-wrap" hidden>
+    <div class="auth-card panel" style="text-align:center">
+      <h2>Yönetici hesabı</h2>
+      <p class="muted">Bu hesap bir yönetici hesabı. Müşteri işlemleri için yönetici panelini kullanın.</p>
+      <a class="btn btn-primary btn-block" href="admin.html">Yönetici Paneline Git</a>
+    </div>
+  </section>
+
+  <!-- ================= MÜŞTERİ PANELİ ================= -->
+  <main id="dashView" class="container" hidden>
+    <div class="welcome">
+      <p class="muted small" style="margin:0" id="greetTime">Hoş geldiniz</p>
+      <h1 id="greetName">Merhaba</h1>
+    </div>
+
+    <div class="dash-grid">
+      <div class="stack">
+        <div class="card-scene">
+          <div class="card3d" id="card" title="Kartı çevirmek için dokunun">
+            <div class="card-face card-front" id="cardFront"></div>
+            <div class="card-face card-back">
+              <div class="card-shine"></div>
+              <div class="qr-box" id="cardQr"></div>
+              <div class="card-sub">Kasada bu kodu okutun</div>
+              <div class="mono" style="letter-spacing:.3em;font-size:13px;position:relative" id="cardBackCode"></div>
+            </div>
+          </div>
+          <div class="card-hint">Kartı çevirmek için dokunun · QR kod arka yüzde</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Bir sonraki hediyeye</h3>
+            <span class="chip chip-orange" id="leftChip">—</span>
+          </div>
+          <div class="progress-bar"><div id="progressFill" style="width:0"></div></div>
+          <p class="small muted" style="margin:10px 0 0" id="progressText"></p>
+        </div>
+
+        <div id="rewardArea"></div>
+
+        <button class="btn btn-ghost btn-block btn-lg" id="showQrBtn">
+          <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8-2h2v2h-2v-2Zm2 2h2v2h-2v-2Zm2-2h2v2h-2v-2Zm2 2h2v2h-2v-2Zm-6 2h2v2h-2v-2Zm2 2h2v2h-2v-2Zm2-2h2v2h-2v-2Zm2 2h2v2h-2v-2Z"/></svg>
+          QR Kodumu Göster
+        </button>
+      </div>
+
+      <div class="stack">
+        <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+          <div class="stat accent"><div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M7 7V6a5 5 0 0 1 10 0v1h3l1 14H3L4 7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Z"/></svg></div><div class="stat-label">Toplam alışveriş</div><div class="stat-value" id="sTotal">0</div></div>
+          <div class="stat"><div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 10.4 3.3 3.3-1.4 1.4L11 13.2V6h2v6.4Z"/></svg></div><div class="stat-label">Hediyeye kalan</div><div class="stat-value" id="sLeft">0</div></div>
+          <div class="stat"><div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8h1a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg></div><div class="stat-label">Kullanılabilir hediye</div><div class="stat-value" id="sAvail">0</div></div>
+          <div class="stat"><div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg></div><div class="stat-label">Kullanılan hediye</div><div class="stat-value" id="sUsed">0</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Alışveriş geçmişi</h3><span class="chip" id="histCount">0 kayıt</span></div>
+          <div class="list" id="history"><div class="empty">Henüz kayıt yok.</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Hesabım</h3></div>
+          <div class="list">
+            <div class="list-item"><div class="li-main"><div class="li-sub">Ad Soyad</div><div class="li-title" id="pName">—</div></div></div>
+            <div class="list-item"><div class="li-main"><div class="li-sub">Telefon</div><div class="li-title" id="pPhone">—</div></div></div>
+            <div class="list-item"><div class="li-main"><div class="li-sub">E-posta</div><div class="li-title" id="pEmail">—</div></div></div>
+            <div class="list-item"><div class="li-main"><div class="li-sub">Müşteri kodu</div><div class="li-title mono" id="pCode">—</div></div></div>
+            <div class="list-item"><div class="li-main"><div class="li-sub">Üyelik tarihi</div><div class="li-title" id="pSince">—</div></div></div>
+          </div>
+          <button class="btn btn-ghost btn-block" id="pwBtn" style="margin-top:10px">Şifremi Değiştir</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- QR modal -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal qr-full">
+      <h3>Müşteri QR Kodum</h3>
+      <p class="muted small">Kasadaki görevliye okutun. Damganız anında kartınıza eklenir.</p>
+      <div class="qr-holder" id="qrBig"></div>
+      <div class="mono" style="letter-spacing:.3em;font-size:18px;font-weight:700" id="qrBigCode"></div>
+      <div class="modal-actions" style="justify-content:center"><button class="btn btn-primary" data-close>Kapat</button></div>
+    </div>
+  </div>
+
+  <!-- Şifre modal -->
+  <div class="modal-overlay" id="pwModal">
+    <form class="modal" id="pwForm" novalidate>
+      <h3>Şifre değiştir</h3>
+      <div class="field"><label>Mevcut şifre</label><input class="input" type="password" id="pwOld" autocomplete="current-password" required /></div>
+      <div class="field"><label>Yeni şifre</label><input class="input" type="password" id="pwNew" autocomplete="new-password" minlength="6" required /></div>
+      <div class="form-error" id="pwErr"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Vazgeç</button><button class="btn btn-primary" type="submit">Kaydet</button></div>
+    </form>
+  </div>
+
+  <script type="module" src="js/customer.js"></script>
+</body>
+</html>
